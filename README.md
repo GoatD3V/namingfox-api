@@ -19,13 +19,16 @@ reasons. It is the same search as [namingfox.com](https://namingfox.com), for yo
 Sign in at https://namingfox.com/account and create an API key. It starts with `nf_live_` and is shown
 once. Send it on every call as `Authorization: Bearer nf_live_...`.
 
-Check it for free:
+Check it, and see what you have left, for free:
 
 ```bash
 curl https://api.namingfox.com/v1/account -H "Authorization: Bearer $NAMINGFOX_KEY"
-# 200 {"email": ..., "balance_credits": 10, ...}   valid key
-# 401 {"error": {"code": "bad_key", ...}}           wrong or revoked key
+# 200 {"credits_left": 10, "money_left_usd": 9.0, "paid_usd_total": 45.0, "email": ..., ...}   valid key
+# 401 {"error": {"code": "bad_key", ...}}                                                  wrong or revoked key
 ```
+
+`credits_left`: 1 credit = 1 name. `money_left_usd`: what those credits are worth, at the average price you paid
+per credit (free credits count $0). `paid_usd_total`: all you paid for packs so far.
 
 ## 2. Run a search: start, check status, get the result
 
@@ -89,17 +92,18 @@ premium or reserved names can still be refused at checkout.
 
 ## 3. Postman in 1 minute
 
-The collection has no scripts.
+Import [`postman/NamingFox_API.postman_collection.json`](postman/NamingFox_API.postman_collection.json). Open
+the collection, tab **Variables**, set `namingfox_key` to your key and save. Then send the 4 steps in order:
 
-1. Import [`postman/NamingFox_API.postman_collection.json`](postman/NamingFox_API.postman_collection.json).
-2. Open the collection, tab **Variables**, set `namingfox_key` to your key, save.
-3. Send **2 Search > 1 Start a search**. Copy the `id` from the answer.
-4. Open **2 Check status**. Put the id in the URL in place of `PASTE_ID_HERE`, then send. `running` means not
+1. **1 Credits and money left**: what you have left.
+2. **2 New search**: write your product in `description` and send. Copy the `id` from the answer.
+3. **3 Check status**: put the id in the URL in place of `PASTE_ID_HERE` and send. `running` means not
    finished: send again in a minute.
-5. When it says `done`, open **3 Get the result**, put the same id in the URL and send. `domains` on top lists
-   the names; the full report is below it.
+4. **4 Get result**: when step 3 says `done`, put the same id in the URL and send. `domains` on top lists the
+   names, highest estimated value first; the full report is below it.
 
-Requests 2 and 3 are the same call. Two of them let you keep one for checking and one for the result.
+The collection has no scripts. Steps 3 and 4 are the same call: one for checking, one for the result. The
+folder **More** holds the price list, your past searches and the crypto payment page.
 
 ## Endpoints
 
@@ -108,7 +112,7 @@ Requests 2 and 3 are the same call. Two of them let you keep one for checking an
 | `POST /searches` | Start a search; answers `202` with an `id` | holds 1 credit per name asked for |
 | `GET /searches/{search_id}` | Status, progress and results of one search (`domains` on top) | free |
 | `GET /searches?limit=&cursor=` | Your searches, newest first | free |
-| `GET /account` | Balance, key and limits (also the key check) | free |
+| `GET /account` | Credits left, money left in USD, key and limits (also the key check) | free |
 | `GET /packs` | Credit packs and prices (no key needed) | free |
 | `POST /invoices` | Buy a credit pack: answers a crypto payment page | the pack price, when paid |
 | `GET /invoices/{invoice_id}` | Invoice status | free |
@@ -223,5 +227,5 @@ console.log(s.names.map(n => `${n.domain} ${n.score}`));
 |---|---|
 | `README.md` | This guide |
 | `openapi.json` | The API spec (copy of the live one, 2026-12-09) |
-| `postman/NamingFox_API.postman_collection.json` | Postman collection: checks, search in 3 plain requests, credits |
+| `postman/NamingFox_API.postman_collection.json` | Postman collection: the 4 steps, plus prices, past searches, payment |
 | `scripts/build_collection.py` | Builds the Postman collection: `python3 scripts/build_collection.py` |

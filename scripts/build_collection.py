@@ -47,26 +47,23 @@ collection = {
     },
     "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{namingfox_key}}", "type": "string"}]},
     "variable": [{"key": "namingfox_key", "value": ""}],
-    "item": [
-        {"name": "1 Check", "item": [
+    "item": [  # the 4 steps in order, then the extras (owner 2026-12-09: a clear 1, 2, 3, 4)
+        req("1 Credits and money left", "GET", "/account",
+            "Free. credits_left (1 credit = 1 name), money_left_usd (what those credits are worth) and "
+            "paid_usd_total. A wrong key answers 401 bad_key."),
+        req("2 New search", "POST", "/searches",
+            "Write your product in description. Answers 202 at once with the search id: copy it. The search runs "
+            "1 to 9 minutes. Holds 1 credit per name asked for (rules.target) and keeps 1 per name delivered.",
+            body=SEARCH, headers=[("Content-Type", "application/json")]),
+        req("3 Check status", "GET", "/searches/" + PASTE,
+            f"Free. Put the id from step 2 in the URL in place of {PASTE}, then send. "
+            "status running = not finished: send again in a minute. done = go to step 4."),
+        req("4 Get result", "GET", "/searches/" + PASTE,
+            f"Free. Same call as step 3: put the id in the URL in place of {PASTE}. domains on top lists the names, "
+            "highest estimated value first. The full report (score, reasons, runners-up) is below it."),
+        {"name": "More", "item": [
             req("Packs and prices (no key)", "GET", "/packs", "Credit packs and prices. Needs no key.", auth=False),
-            req("Account (key check)", "GET", "/account",
-                "Free. 200 with your balance for a valid key, 401 bad_key for a wrong one."),
-        ]},
-        {"name": "2 Search", "item": [
-            req("1 Start a search", "POST", "/searches",
-                "Answers 202 at once with the search id. Copy the id. The search runs 1 to 9 minutes. "
-                "Holds 1 credit per name asked for (rules.target) and keeps 1 per name delivered.",
-                body=SEARCH, headers=[("Content-Type", "application/json")]),
-            req("2 Check status", "GET", "/searches/" + PASTE,
-                f"Free. Put the id from 1 in the URL in place of {PASTE}, then send. "
-                "status running = not finished: send again in a minute. done = go to 3."),
-            req("3 Get the result", "GET", "/searches/" + PASTE,
-                f"Free. Same call as 2: put the id in the URL in place of {PASTE} and send when 2 says done. "
-                "The names are in names, each with score, reasoning and registry."),
             req("List my searches", "GET", "/searches?limit=5", "Free. Newest first; page with next_cursor."),
-        ]},
-        {"name": "3 Credits", "item": [
             req("Buy a credit pack (crypto invoice)", "POST", "/invoices",
                 "Answers invoice_url, a hosted crypto payment page. Credits arrive when the payment confirms. "
                 "Nothing is charged until someone pays on that page.",
@@ -77,5 +74,5 @@ collection = {
 
 out = ROOT / "postman" / "NamingFox_API.postman_collection.json"
 out.write_text(json.dumps(collection, indent=2) + "\n")
-assert "event" not in out.read_text() and out.read_text().count(PASTE) == 6  # no scripts; id slot in 2 and 3
+assert "event" not in out.read_text() and out.read_text().count(PASTE) == 6  # no scripts; id slot in steps 3 and 4
 print("wrote", out.relative_to(ROOT))

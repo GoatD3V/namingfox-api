@@ -22,7 +22,107 @@
   ],
   "item": [
     {
-      "name": "1 Check",
+      "name": "1 Credits and money left",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.namingfox.com/v1/account",
+          "protocol": "https",
+          "host": [
+            "api",
+            "namingfox",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "account"
+          ]
+        },
+        "description": "Free. credits_left (1 credit = 1 name), money_left_usd (what those credits are worth) and paid_usd_total. A wrong key answers 401 bad_key."
+      }
+    },
+    {
+      "name": "2 New search",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://api.namingfox.com/v1/searches",
+          "protocol": "https",
+          "host": [
+            "api",
+            "namingfox",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "searches"
+          ]
+        },
+        "description": "Write your product in description. Answers 202 at once with the search id: copy it. The search runs 1 to 9 minutes. Holds 1 credit per name asked for (rules.target) and keeps 1 per name delivered.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"A booking app for dog walkers in small towns.\",\n  \"rules\": {\n    \"tlds\": [\n      \"com\"\n    ],\n    \"max_words\": 2,\n    \"words\": \"easy\",\n    \"min_score\": 8.5,\n    \"target\": 3\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "3 Check status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.namingfox.com/v1/searches/PASTE_ID_HERE",
+          "protocol": "https",
+          "host": [
+            "api",
+            "namingfox",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "searches",
+            "PASTE_ID_HERE"
+          ]
+        },
+        "description": "Free. Put the id from step 2 in the URL in place of PASTE_ID_HERE, then send. status running = not finished: send again in a minute. done = go to step 4."
+      }
+    },
+    {
+      "name": "4 Get result",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.namingfox.com/v1/searches/PASTE_ID_HERE",
+          "protocol": "https",
+          "host": [
+            "api",
+            "namingfox",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "searches",
+            "PASTE_ID_HERE"
+          ]
+        },
+        "description": "Free. Same call as step 3: put the id in the URL in place of PASTE_ID_HERE. domains on top lists the names, highest estimated value first. The full report (score, reasons, runners-up) is below it."
+      }
+    },
+    {
+      "name": "More",
       "item": [
         {
           "name": "Packs and prices (no key)",
@@ -46,111 +146,6 @@
             "auth": {
               "type": "noauth"
             }
-          }
-        },
-        {
-          "name": "Account (key check)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "https://api.namingfox.com/v1/account",
-              "protocol": "https",
-              "host": [
-                "api",
-                "namingfox",
-                "com"
-              ],
-              "path": [
-                "v1",
-                "account"
-              ]
-            },
-            "description": "Free. 200 with your balance for a valid key, 401 bad_key for a wrong one."
-          }
-        }
-      ]
-    },
-    {
-      "name": "2 Search",
-      "item": [
-        {
-          "name": "1 Start a search",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "https://api.namingfox.com/v1/searches",
-              "protocol": "https",
-              "host": [
-                "api",
-                "namingfox",
-                "com"
-              ],
-              "path": [
-                "v1",
-                "searches"
-              ]
-            },
-            "description": "Answers 202 at once with the search id. Copy the id. The search runs 1 to 9 minutes. Holds 1 credit per name asked for (rules.target) and keeps 1 per name delivered.",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"description\": \"A booking app for dog walkers in small towns.\",\n  \"rules\": {\n    \"tlds\": [\n      \"com\"\n    ],\n    \"max_words\": 2,\n    \"words\": \"easy\",\n    \"min_score\": 8.5,\n    \"target\": 3\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "2 Check status",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "https://api.namingfox.com/v1/searches/PASTE_ID_HERE",
-              "protocol": "https",
-              "host": [
-                "api",
-                "namingfox",
-                "com"
-              ],
-              "path": [
-                "v1",
-                "searches",
-                "PASTE_ID_HERE"
-              ]
-            },
-            "description": "Free. Put the id from 1 in the URL in place of PASTE_ID_HERE, then send. status running = not finished: send again in a minute. done = go to 3."
-          }
-        },
-        {
-          "name": "3 Get the result",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "https://api.namingfox.com/v1/searches/PASTE_ID_HERE",
-              "protocol": "https",
-              "host": [
-                "api",
-                "namingfox",
-                "com"
-              ],
-              "path": [
-                "v1",
-                "searches",
-                "PASTE_ID_HERE"
-              ]
-            },
-            "description": "Free. Same call as 2: put the id in the URL in place of PASTE_ID_HERE and send when 2 says done. The names are in names, each with score, reasoning and registry."
           }
         },
         {
@@ -179,12 +174,7 @@
             },
             "description": "Free. Newest first; page with next_cursor."
           }
-        }
-      ]
-    },
-    {
-      "name": "3 Credits",
-      "item": [
+        },
         {
           "name": "Buy a credit pack (crypto invoice)",
           "request": {
