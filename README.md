@@ -16,8 +16,9 @@ reasons. It is the same search as [namingfox.com](https://namingfox.com), for yo
 
 ## 1. Get a key
 
-Sign in at https://namingfox.com/account and create an API key. It starts with `nf_live_` and is shown
-once. Send it on every call as `Authorization: Bearer nf_live_...`.
+Sign in at https://namingfox.com, buy credits, then create an API key on https://namingfox.com/account (the key
+unlocks once your account has credits). It starts with `nf_live_` and is shown once. Send it on every call as
+`Authorization: Bearer nf_live_...`. One credit balance works on the website and through the API.
 
 Check it, and see what you have left, for free:
 
