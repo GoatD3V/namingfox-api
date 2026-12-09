@@ -103,10 +103,12 @@ curl -X POST https://api.namingfox.com/v1/invoices \
 
 ```json
 {"id": "Kq3...", "pack": "starter", "credits": 10, "price_usd": 19.0, "status": "waiting",
- "invoice_url": "https://nowpayments.io/payment/?iid=..."}
+ "invoice_url": "https://nowpayments.io/payment/?iid=...", "receipt_url": "https://namingfox.com/checkout?invoice=Kq3..."}
 ```
 
-Open `invoice_url` and pay in the coin you pick there. The credits arrive when the payment confirms. Follow it with
+Open `invoice_url` and pay in the coin you pick there. `receipt_url` is your receipt on namingfox.com: it shows the
+status and, once paid, a receipt to print or save as PDF. Add your company name, address and VAT number there.
+Anyone with that link can see it, so keep it like a password. The credits arrive when the payment confirms. Follow it with
 `GET /invoices/{id}`: `status` goes `waiting`, `confirming`, then `paid` (or `expired`, `underpaid`, `failed`).
 `GET /account` then shows the new `credits_left`, `money_left_usd` and `paid_usd_total`. Each coin has a
 smallest amount it accepts; the payment page shows it.
