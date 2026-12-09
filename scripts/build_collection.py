@@ -47,7 +47,7 @@ collection = {
     },
     "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{namingfox_key}}", "type": "string"}]},
     "variable": [{"key": "namingfox_key", "value": ""}],
-    "item": [  # the 4 steps in order, then the extras (owner 2026-12-09: a clear 1, 2, 3, 4)
+    "item": [  # the steps in order, then the extras (owner 2026-12-09: a clear 1, 2, 3, 4, 5)
         req("1 Credits and money left", "GET", "/account",
             "Free. credits_left (1 credit = 1 name), money_left_usd (what those credits are worth) and "
             "paid_usd_total. A wrong key answers 401 bad_key."),
@@ -61,13 +61,17 @@ collection = {
         req("4 Get result", "GET", "/searches/" + PASTE,
             f"Free. Same call as step 3: put the id in the URL in place of {PASTE}. domains on top lists the names, "
             "highest estimated value first. The full report (score, reasons, runners-up) is below it."),
+        req("5 Buy credits", "POST", "/invoices",
+            "pack: starter (10 names, $19), standard (50, $45) or pro (150, $99). Answers invoice_url, a crypto "
+            "payment page: open it and pay. Credits arrive when the payment confirms; step 1 then shows them. "
+            "Nothing is charged until someone pays on that page.",
+            body={"pack": "starter"}, headers=[("Content-Type", "application/json")]),
         {"name": "More", "item": [
             req("Packs and prices (no key)", "GET", "/packs", "Credit packs and prices. Needs no key.", auth=False),
             req("List my searches", "GET", "/searches?limit=5", "Free. Newest first; page with next_cursor."),
-            req("Buy a credit pack (crypto invoice)", "POST", "/invoices",
-                "Answers invoice_url, a hosted crypto payment page. Credits arrive when the payment confirms. "
-                "Nothing is charged until someone pays on that page.",
-                body={"pack": "starter"}, headers=[("Content-Type", "application/json")]),
+            req("Payment status", "GET", "/invoices/PASTE_INVOICE_ID",
+                "Free. Put the id from step 5 in the URL in place of PASTE_INVOICE_ID. status: waiting, confirming, "
+                "paid, expired, underpaid or failed."),
         ]},
     ],
 }

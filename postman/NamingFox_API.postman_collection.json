@@ -122,6 +122,41 @@
       }
     },
     {
+      "name": "5 Buy credits",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://api.namingfox.com/v1/invoices",
+          "protocol": "https",
+          "host": [
+            "api",
+            "namingfox",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "invoices"
+          ]
+        },
+        "description": "pack: starter (10 names, $19), standard (50, $45) or pro (150, $99). Answers invoice_url, a crypto payment page: open it and pay. Credits arrive when the payment confirms; step 1 then shows them. Nothing is charged until someone pays on that page.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pack\": \"starter\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "More",
       "item": [
         {
@@ -176,17 +211,12 @@
           }
         },
         {
-          "name": "Buy a credit pack (crypto invoice)",
+          "name": "Payment status",
           "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "method": "GET",
+            "header": [],
             "url": {
-              "raw": "https://api.namingfox.com/v1/invoices",
+              "raw": "https://api.namingfox.com/v1/invoices/PASTE_INVOICE_ID",
               "protocol": "https",
               "host": [
                 "api",
@@ -195,19 +225,11 @@
               ],
               "path": [
                 "v1",
-                "invoices"
+                "invoices",
+                "PASTE_INVOICE_ID"
               ]
             },
-            "description": "Answers invoice_url, a hosted crypto payment page. Credits arrive when the payment confirms. Nothing is charged until someone pays on that page.",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"pack\": \"starter\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
+            "description": "Free. Put the id from step 5 in the URL in place of PASTE_INVOICE_ID. status: waiting, confirming, paid, expired, underpaid or failed."
           }
         }
       ]

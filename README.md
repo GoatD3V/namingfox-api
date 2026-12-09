@@ -90,10 +90,31 @@ The answer starts with `domains`, the bare list of names. The full report follow
 `registry: "no record"` means no registration record was found. Confirm at a registrar before you buy:
 premium or reserved names can still be refused at checkout.
 
-## 3. Postman in 1 minute
+## 3. Buy credits
+
+Crypto only, prepaid. Pick a pack (`starter`, `standard` or `pro`, see [Credits and payment](#credits-and-payment)):
+
+```bash
+curl -X POST https://api.namingfox.com/v1/invoices \
+  -H "Authorization: Bearer $NAMINGFOX_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"pack": "starter"}'
+```
+
+```json
+{"id": "Kq3...", "pack": "starter", "credits": 10, "price_usd": 19.0, "status": "waiting",
+ "invoice_url": "https://nowpayments.io/payment/?iid=..."}
+```
+
+Open `invoice_url` and pay in the coin you pick there. The credits arrive when the payment confirms. Follow it with
+`GET /invoices/{id}`: `status` goes `waiting`, `confirming`, then `paid` (or `expired`, `underpaid`, `failed`).
+`GET /account` then shows the new `credits_left`, `money_left_usd` and `paid_usd_total`. Each coin has a
+smallest amount it accepts; the payment page shows it.
+
+## 4. Postman in 1 minute
 
 Import [`postman/NamingFox_API.postman_collection.json`](postman/NamingFox_API.postman_collection.json). Open
-the collection, tab **Variables**, set `namingfox_key` to your key and save. Then send the 4 steps in order:
+the collection, tab **Variables**, set `namingfox_key` to your key and save. Then send the steps in order:
 
 1. **1 Credits and money left**: what you have left.
 2. **2 New search**: write your product in `description` and send. Copy the `id` from the answer.
@@ -101,9 +122,11 @@ the collection, tab **Variables**, set `namingfox_key` to your key and save. The
    finished: send again in a minute.
 4. **4 Get result**: when step 3 says `done`, put the same id in the URL and send. `domains` on top lists the
    names, highest estimated value first; the full report is below it.
+5. **5 Buy credits**: set `pack` in the body and send. Open `invoice_url` and pay. When the payment confirms,
+   step 1 shows the new credits.
 
 The collection has no scripts. Steps 3 and 4 are the same call: one for checking, one for the result. The
-folder **More** holds the price list, your past searches and the crypto payment page.
+folder **More** holds the price list, your past searches and the payment status.
 
 ## Endpoints
 
@@ -227,5 +250,5 @@ console.log(s.names.map(n => `${n.domain} ${n.score}`));
 |---|---|
 | `README.md` | This guide |
 | `openapi.json` | The API spec (copy of the live one, 2026-12-09) |
-| `postman/NamingFox_API.postman_collection.json` | Postman collection: the 4 steps, plus prices, past searches, payment |
+| `postman/NamingFox_API.postman_collection.json` | Postman collection: the 5 steps, plus prices, past searches, payment status |
 | `scripts/build_collection.py` | Builds the Postman collection: `python3 scripts/build_collection.py` |
