@@ -27,11 +27,11 @@ curl https://api.namingfox.com/v1/account -H "Authorization: Bearer $NAMINGFOX_K
 # 401 {"error": {"code": "bad_key", ...}}           wrong or revoked key
 ```
 
-## 2. Run a search: start, wait, read
+## 2. Run a search: start, check status, get the result
 
-A search runs **1 to 9 minutes**, so it is two calls: start it, then ask for it until it is done.
+A search runs **1 to 9 minutes**. You need no script: 3 plain calls.
 
-**Start** (answers `202` at once):
+**1. Start** (answers `202` at once with the search `id`):
 
 ```bash
 curl -X POST https://api.namingfox.com/v1/searches \
@@ -45,16 +45,22 @@ curl -X POST https://api.namingfox.com/v1/searches \
 {"id": "Fu10TaBhuHqr", "status": "running", "credits_held": 5, "poll_after_s": 10, "url": "/v1/searches/Fu10TaBhuHqr"}
 ```
 
-**Wait and read** (free; repeat every 10 seconds while `status` is `running`):
+**2. Check status** (free): send the `id` in the URL.
 
 ```bash
 curl https://api.namingfox.com/v1/searches/Fu10TaBhuHqr -H "Authorization: Bearer $NAMINGFOX_KEY"
 ```
 
-`status` becomes `done` (names in `names`) or `failed` (reason in `error`). Stop waiting after 20 minutes.
+`"status": "running"` means it is not finished: ask again in 10 seconds or later. `progress.good` is the
+number of names found so far. Stop asking after 20 minutes.
+
+**3. Get the result** (free): the same call, when `status` is `done` (or `failed`, reason in `error`).
+The answer starts with `domains`, the bare list of names. The full report follows below it. `domains` and
+`names` are in the same order: highest estimated value first.
 
 ```json
 {
+  "domains": ["dialbliss.com"],
   "id": "Fu10TaBhuHqr",
   "status": "done",
   "names": [
@@ -83,27 +89,24 @@ premium or reserved names can still be refused at checkout.
 
 ## 3. Postman in 1 minute
 
+The collection has no scripts.
+
 1. Import [`postman/NamingFox_API.postman_collection.json`](postman/NamingFox_API.postman_collection.json).
 2. Open the collection, tab **Variables**, set `namingfox_key` to your key, save.
-3. Send **2 Search > Start a search and wait for the names**. The request stays busy until the search is
-   done (1 to 9 minutes), then shows the names in **Test Results** and as a table in
-   **Body > Visualization**.
+3. Send **2 Search > 1 Start a search**. Copy the `id` from the answer.
+4. Open **2 Check status**. Put the id in the URL in place of `PASTE_ID_HERE`, then send. `running` means not
+   finished: send again in a minute.
+5. When it says `done`, open **3 Get the result**, put the same id in the URL and send. `domains` on top lists
+   the names; the full report is below it.
 
-The waiting is done by the post-response script [`scripts/wait-for-search.js`](scripts/wait-for-search.js).
-It asks `GET /v1/searches/{id}` every 10 seconds, at most 12 minutes, with the same Bearer token. There is no
-pre-request script. Use the same script in any Postman request that starts or reads a search. Edit the
-script, then run `python3 scripts/build_collection.py` to rebuild the collection.
-
-The collection was tested with Newman 6.2.3 on 2026-12-09: 11 requests, 0 failures (`newman run
-postman/NamingFox_API.postman_collection.json --folder "1 Check" --folder "2 Search" --env-var
-namingfox_key=...`).
+Requests 2 and 3 are the same call. Two of them let you keep one for checking and one for the result.
 
 ## Endpoints
 
 | Method and path | What it does | Costs |
 |---|---|---|
 | `POST /searches` | Start a search; answers `202` with an `id` | holds 1 credit per name asked for |
-| `GET /searches/{search_id}` | Status, progress and results of one search | free |
+| `GET /searches/{search_id}` | Status, progress and results of one search (`domains` on top) | free |
 | `GET /searches?limit=&cursor=` | Your searches, newest first | free |
 | `GET /account` | Balance, key and limits (also the key check) | free |
 | `GET /packs` | Credit packs and prices (no key needed) | free |
@@ -171,7 +174,7 @@ Every error has one shape: `{"error": {"code": "...", "message": "...", "docs": 
 | `payments_unavailable` | 502 | The payment page did not answer; try again in a minute |
 | `origin_unavailable` | 502 | The API did not answer; try again in a minute |
 
-## Code: start, wait, read
+## Code: start, check status, get the result
 
 Python (standard library only):
 
@@ -220,6 +223,5 @@ console.log(s.names.map(n => `${n.domain} ${n.score}`));
 |---|---|
 | `README.md` | This guide |
 | `openapi.json` | The API spec (copy of the live one, 2026-12-09) |
-| `postman/NamingFox_API.postman_collection.json` | Postman collection: checks, search with waiting, credits |
-| `scripts/wait-for-search.js` | The Postman post-response script that waits for a search |
-| `scripts/build_collection.py` | Rebuilds the collection from the script |
+| `postman/NamingFox_API.postman_collection.json` | Postman collection: checks, search in 3 plain requests, credits |
+| `scripts/build_collection.py` | Builds the Postman collection: `python3 scripts/build_collection.py` |

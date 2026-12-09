@@ -1,17 +1,16 @@
-"""Build postman/NamingFox_API.postman_collection.json from scripts/wait-for-search.js.
+"""Build postman/NamingFox_API.postman_collection.json: run python3 scripts/build_collection.py
 
-Run after editing the script: python3 scripts/build_collection.py
+The collection has no scripts. The search is 3 plain requests: start, check status, get the result.
 The collection holds no key: the importer sets the collection variable `namingfox_key`.
 """
 import json
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-WAIT = (ROOT / "scripts" / "wait-for-search.js").read_text().splitlines()
 API = "https://api.namingfox.com/v1"
 
 
-def req(name, method, path, desc, body=None, wait=False, auth=True, headers=()):
+def req(name, method, path, desc, body=None, auth=True, headers=()):
     url = API + path
     raw_path, _, query = path.partition("?")
     item = {
@@ -31,11 +30,10 @@ def req(name, method, path, desc, body=None, wait=False, auth=True, headers=()):
                                    "options": {"raw": {"language": "json"}}}
     if not auth:
         item["request"]["auth"] = {"type": "noauth"}
-    if wait:
-        item["event"] = [{"listen": "test", "script": {"type": "text/javascript", "exec": WAIT}}]
     return item
 
 
+PASTE = "PASTE_ID_HERE"
 SEARCH = {"description": "A booking app for dog walkers in small towns.",
           "rules": {"tlds": ["com"], "max_words": 2, "words": "easy", "min_score": 8.5, "target": 3}}
 
@@ -48,7 +46,7 @@ collection = {
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     },
     "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{namingfox_key}}", "type": "string"}]},
-    "variable": [{"key": "namingfox_key", "value": ""}, {"key": "search_id", "value": ""}],
+    "variable": [{"key": "namingfox_key", "value": ""}],
     "item": [
         {"name": "1 Check", "item": [
             req("Packs and prices (no key)", "GET", "/packs", "Credit packs and prices. Needs no key.", auth=False),
@@ -56,14 +54,16 @@ collection = {
                 "Free. 200 with your balance for a valid key, 401 bad_key for a wrong one."),
         ]},
         {"name": "2 Search", "item": [
-            req("Start a search and wait for the names", "POST", "/searches",
-                "Answers 202 with an id at once. The post-response script waits until the search is done "
-                "(1 to 9 minutes) and shows the names in Test Results and Body > Visualization. "
+            req("1 Start a search", "POST", "/searches",
+                "Answers 202 at once with the search id. Copy the id. The search runs 1 to 9 minutes. "
                 "Holds 1 credit per name asked for (rules.target) and keeps 1 per name delivered.",
-                body=SEARCH, wait=True,
-                headers=[("Content-Type", "application/json"), ("Idempotency-Key", "{{$guid}}")]),
-            req("Get a search (waits if still running)", "GET", "/searches/{{search_id}}",
-                "Free. Reads one search. If it is still running, the script waits until it is done.", wait=True),
+                body=SEARCH, headers=[("Content-Type", "application/json")]),
+            req("2 Check status", "GET", "/searches/" + PASTE,
+                f"Free. Put the id from 1 in the URL in place of {PASTE}, then send. "
+                "status running = not finished: send again in a minute. done = go to 3."),
+            req("3 Get the result", "GET", "/searches/" + PASTE,
+                f"Free. Same call as 2: put the id in the URL in place of {PASTE} and send when 2 says done. "
+                "The names are in names, each with score, reasoning and registry."),
             req("List my searches", "GET", "/searches?limit=5", "Free. Newest first; page with next_cursor."),
         ]},
         {"name": "3 Credits", "item": [
@@ -77,5 +77,5 @@ collection = {
 
 out = ROOT / "postman" / "NamingFox_API.postman_collection.json"
 out.write_text(json.dumps(collection, indent=2) + "\n")
-assert json.loads(out.read_text())["item"][1]["item"][0]["event"][0]["script"]["exec"] == WAIT
+assert "event" not in out.read_text() and out.read_text().count(PASTE) == 6  # no scripts; id slot in 2 and 3
 print("wrote", out.relative_to(ROOT))
