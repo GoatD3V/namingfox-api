@@ -1,0 +1,304 @@
+{
+  "info": {
+    "name": "NamingFox API",
+    "description": "Domain names for a product description: written for it, checked against the registry, scored 1 to 10 with reasons. Set the collection variable `namingfox_key` to your key (`nf_live_...`, from https://namingfox.com/account). Docs: https://github.com/GoatD3V/namingfox-api",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{namingfox_key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "namingfox_key",
+      "value": ""
+    },
+    {
+      "key": "search_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1 Check",
+      "item": [
+        {
+          "name": "Packs and prices (no key)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://api.namingfox.com/v1/packs",
+              "protocol": "https",
+              "host": [
+                "api",
+                "namingfox",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "packs"
+              ]
+            },
+            "description": "Credit packs and prices. Needs no key.",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Account (key check)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://api.namingfox.com/v1/account",
+              "protocol": "https",
+              "host": [
+                "api",
+                "namingfox",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "account"
+              ]
+            },
+            "description": "Free. 200 with your balance for a valid key, 401 bad_key for a wrong one."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 Search",
+      "item": [
+        {
+          "name": "Start a search and wait for the names",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "https://api.namingfox.com/v1/searches",
+              "protocol": "https",
+              "host": [
+                "api",
+                "namingfox",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "searches"
+              ]
+            },
+            "description": "Answers 202 with an id at once. The post-response script waits until the search is done (1 to 9 minutes) and shows the names in Test Results and Body > Visualization. Holds 1 credit per name asked for (rules.target) and keeps 1 per name delivered.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"A booking app for dog walkers in small towns.\",\n  \"rules\": {\n    \"tlds\": [\n      \"com\"\n    ],\n    \"max_words\": 2,\n    \"words\": \"easy\",\n    \"min_score\": 8.5,\n    \"target\": 3\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// NamingFox: wait for a search to finish (Postman \"Scripts > Post-response\").",
+                  "// Put it on POST /v1/searches and on GET /v1/searches/{search_id}.",
+                  "//",
+                  "// A search runs 1 to 9 minutes. POST /v1/searches answers 202 with an id at once. This script keeps",
+                  "// asking GET /v1/searches/{id} every 10 seconds until status is \"done\" or \"failed\" (at most 12 minutes),",
+                  "// then shows the names in Test Results and as a table in Body > Visualization.",
+                  "// Send the request once and wait until the spinner stops. The request's Bearer token is reused.",
+                  "const first = pm.response.json();",
+                  "if (first.id) {                             // an error answer has no id: nothing to wait for",
+                  "    pm.collectionVariables.set(\"search_id\", first.id);",
+                  "    const token = pm.request.auth.parameters().get(\"token\");",
+                  "    const url = \"https://api.namingfox.com/v1/searches/\" + first.id;",
+                  "    const get = () => new Promise((ok, fail) => pm.sendRequest(",
+                  "        { url, method: \"GET\", header: { Authorization: \"Bearer \" + token } },",
+                  "        (err, res) => err ? fail(err) : ok(res.json())));",
+                  "    const sleep = ms => new Promise(r => setTimeout(r, ms));",
+                  "",
+                  "    (async () => {",
+                  "        let s = first.names ? first : await get();",
+                  "        for (let i = 0; s.status === \"running\" && i < 72; i++) {",
+                  "            console.log(`still running: ${s.progress.elapsed_s} s, ${s.progress.good} good names so far`);",
+                  "            await sleep(10000);",
+                  "            s = await get();",
+                  "        }",
+                  "        pm.test(`Search ${s.id} is ${s.status}: ${s.names.length} names (credits used ${s.credits.used})`,",
+                  "            () => pm.expect(s.status).to.eql(\"done\"));",
+                  "        s.names.forEach((n, i) => pm.test(`${i + 1}. ${n.domain}  score ${n.score}  (2nd ${n.second_opinion})`, () => {}));",
+                  "        pm.visualizer.set(`",
+                  "          <h3>Search {{id}}: {{status}}, {{names.length}} names</h3>",
+                  "          <table border=\"1\" cellpadding=\"6\" style=\"border-collapse:collapse;font-family:sans-serif\">",
+                  "            <tr><th>Domain</th><th>Score</th><th>2nd opinion</th><th>Best fit</th><th>Est. value $</th><th>Registry</th></tr>",
+                  "            {{#each names}}<tr><td><b>{{domain}}</b></td><td>{{score}}</td><td>{{second_opinion}}</td>",
+                  "              <td>{{best_fit}}</td><td>{{estimated_value_usd}}</td><td>{{registry}}</td></tr>{{/each}}",
+                  "          </table>`, s);",
+                  "    })();",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get a search (waits if still running)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://api.namingfox.com/v1/searches/{{search_id}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "namingfox",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "searches",
+                "{{search_id}}"
+              ]
+            },
+            "description": "Free. Reads one search. If it is still running, the script waits until it is done."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// NamingFox: wait for a search to finish (Postman \"Scripts > Post-response\").",
+                  "// Put it on POST /v1/searches and on GET /v1/searches/{search_id}.",
+                  "//",
+                  "// A search runs 1 to 9 minutes. POST /v1/searches answers 202 with an id at once. This script keeps",
+                  "// asking GET /v1/searches/{id} every 10 seconds until status is \"done\" or \"failed\" (at most 12 minutes),",
+                  "// then shows the names in Test Results and as a table in Body > Visualization.",
+                  "// Send the request once and wait until the spinner stops. The request's Bearer token is reused.",
+                  "const first = pm.response.json();",
+                  "if (first.id) {                             // an error answer has no id: nothing to wait for",
+                  "    pm.collectionVariables.set(\"search_id\", first.id);",
+                  "    const token = pm.request.auth.parameters().get(\"token\");",
+                  "    const url = \"https://api.namingfox.com/v1/searches/\" + first.id;",
+                  "    const get = () => new Promise((ok, fail) => pm.sendRequest(",
+                  "        { url, method: \"GET\", header: { Authorization: \"Bearer \" + token } },",
+                  "        (err, res) => err ? fail(err) : ok(res.json())));",
+                  "    const sleep = ms => new Promise(r => setTimeout(r, ms));",
+                  "",
+                  "    (async () => {",
+                  "        let s = first.names ? first : await get();",
+                  "        for (let i = 0; s.status === \"running\" && i < 72; i++) {",
+                  "            console.log(`still running: ${s.progress.elapsed_s} s, ${s.progress.good} good names so far`);",
+                  "            await sleep(10000);",
+                  "            s = await get();",
+                  "        }",
+                  "        pm.test(`Search ${s.id} is ${s.status}: ${s.names.length} names (credits used ${s.credits.used})`,",
+                  "            () => pm.expect(s.status).to.eql(\"done\"));",
+                  "        s.names.forEach((n, i) => pm.test(`${i + 1}. ${n.domain}  score ${n.score}  (2nd ${n.second_opinion})`, () => {}));",
+                  "        pm.visualizer.set(`",
+                  "          <h3>Search {{id}}: {{status}}, {{names.length}} names</h3>",
+                  "          <table border=\"1\" cellpadding=\"6\" style=\"border-collapse:collapse;font-family:sans-serif\">",
+                  "            <tr><th>Domain</th><th>Score</th><th>2nd opinion</th><th>Best fit</th><th>Est. value $</th><th>Registry</th></tr>",
+                  "            {{#each names}}<tr><td><b>{{domain}}</b></td><td>{{score}}</td><td>{{second_opinion}}</td>",
+                  "              <td>{{best_fit}}</td><td>{{estimated_value_usd}}</td><td>{{registry}}</td></tr>{{/each}}",
+                  "          </table>`, s);",
+                  "    })();",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my searches",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://api.namingfox.com/v1/searches?limit=5",
+              "protocol": "https",
+              "host": [
+                "api",
+                "namingfox",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "searches"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "Free. Newest first; page with next_cursor."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 Credits",
+      "item": [
+        {
+          "name": "Buy a credit pack (crypto invoice)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.namingfox.com/v1/invoices",
+              "protocol": "https",
+              "host": [
+                "api",
+                "namingfox",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "invoices"
+              ]
+            },
+            "description": "Answers invoice_url, a hosted crypto payment page. Credits arrive when the payment confirms. Nothing is charged until someone pays on that page.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pack\": \"starter\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

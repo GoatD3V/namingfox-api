@@ -1,0 +1,225 @@
+# NamingFox API
+
+Give the API a description of a website or product. It writes domain name ideas for it, checks each one
+against the domain registry, scores the names it can register from 1 to 10 and sends them back with their
+reasons. It is the same search as [namingfox.com](https://namingfox.com), for your code and your agents.
+
+| | |
+|---|---|
+| Base URL | `https://api.namingfox.com/v1` |
+| Auth | `Authorization: Bearer nf_live_...` |
+| OpenAPI | [`openapi.json`](openapi.json) (live copy: https://api.namingfox.com/v1/openapi.json) |
+| Postman | [`postman/NamingFox_API.postman_collection.json`](postman/NamingFox_API.postman_collection.json) |
+| Docs page | https://namingfox.com/docs |
+| Prices | https://namingfox.com/pricing |
+| Contact | admin@namingfox.com |
+
+## 1. Get a key
+
+Sign in at https://namingfox.com/account and create an API key. It starts with `nf_live_` and is shown
+once. Send it on every call as `Authorization: Bearer nf_live_...`.
+
+Check it for free:
+
+```bash
+curl https://api.namingfox.com/v1/account -H "Authorization: Bearer $NAMINGFOX_KEY"
+# 200 {"email": ..., "balance_credits": 10, ...}   valid key
+# 401 {"error": {"code": "bad_key", ...}}           wrong or revoked key
+```
+
+## 2. Run a search: start, wait, read
+
+A search runs **1 to 9 minutes**, so it is two calls: start it, then ask for it until it is done.
+
+**Start** (answers `202` at once):
+
+```bash
+curl -X POST https://api.namingfox.com/v1/searches \
+  -H "Authorization: Bearer $NAMINGFOX_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -d '{"description": "A booking app for dog walkers in small towns.", "rules": {"tlds": ["com"], "target": 5}}'
+```
+
+```json
+{"id": "Fu10TaBhuHqr", "status": "running", "credits_held": 5, "poll_after_s": 10, "url": "/v1/searches/Fu10TaBhuHqr"}
+```
+
+**Wait and read** (free; repeat every 10 seconds while `status` is `running`):
+
+```bash
+curl https://api.namingfox.com/v1/searches/Fu10TaBhuHqr -H "Authorization: Bearer $NAMINGFOX_KEY"
+```
+
+`status` becomes `done` (names in `names`) or `failed` (reason in `error`). Stop waiting after 20 minutes.
+
+```json
+{
+  "id": "Fu10TaBhuHqr",
+  "status": "done",
+  "names": [
+    {
+      "domain": "dialbliss.com",
+      "score": 9.2,
+      "second_opinion": 6.6,
+      "best_fit": "Power dialer",
+      "reasoning": "Fit 3.6/4 (fits job and promise), recall 2.7/3 (distinctive), ...",
+      "breakdown": [{"key": "fit", "label": "Fit", "value": 0.9, "text": "fits job and promise"}],
+      "letters": 9,
+      "registry": "no record",
+      "other_endings": {"io": "no record", "ai": "no record"},
+      "estimated_value_usd": 1757,
+      "missed_rule": null
+    }
+  ],
+  "runners_up": [],
+  "credits": {"held": 5, "used": 5},
+  "error": null
+}
+```
+
+`registry: "no record"` means no registration record was found. Confirm at a registrar before you buy:
+premium or reserved names can still be refused at checkout.
+
+## 3. Postman in 1 minute
+
+1. Import [`postman/NamingFox_API.postman_collection.json`](postman/NamingFox_API.postman_collection.json).
+2. Open the collection, tab **Variables**, set `namingfox_key` to your key, save.
+3. Send **2 Search > Start a search and wait for the names**. The request stays busy until the search is
+   done (1 to 9 minutes), then shows the names in **Test Results** and as a table in
+   **Body > Visualization**.
+
+The waiting is done by the post-response script [`scripts/wait-for-search.js`](scripts/wait-for-search.js).
+It asks `GET /v1/searches/{id}` every 10 seconds, at most 12 minutes, with the same Bearer token. There is no
+pre-request script. Use the same script in any Postman request that starts or reads a search. Edit the
+script, then run `python3 scripts/build_collection.py` to rebuild the collection.
+
+The collection was tested with Newman 6.2.3 on 2026-12-09: 11 requests, 0 failures (`newman run
+postman/NamingFox_API.postman_collection.json --folder "1 Check" --folder "2 Search" --env-var
+namingfox_key=...`).
+
+## Endpoints
+
+| Method and path | What it does | Costs |
+|---|---|---|
+| `POST /searches` | Start a search; answers `202` with an `id` | holds 1 credit per name asked for |
+| `GET /searches/{search_id}` | Status, progress and results of one search | free |
+| `GET /searches?limit=&cursor=` | Your searches, newest first | free |
+| `GET /account` | Balance, key and limits (also the key check) | free |
+| `GET /packs` | Credit packs and prices (no key needed) | free |
+| `POST /invoices` | Buy a credit pack: answers a crypto payment page | the pack price, when paid |
+| `GET /invoices/{invoice_id}` | Invoice status | free |
+
+### `POST /searches` body
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| `description` | string, 10 to 600 chars | required | What the website or product does, in plain words |
+| `rules.tlds` | array of 1 to 4 | `["com"]` | Endings, best first: `com`, `io`, `ai`, `co`, `app`, `dev`, `net`, `org`. A name is kept on the first ending with no registration record |
+| `rules.target` | integer 1 to 20 | `10` | Names wanted. You pay only for names delivered |
+| `rules.max_words` | integer 1 to 3 | `2` | Most words in a name, counted the way a reader sees them |
+| `rules.words` | `very_easy`, `easy`, `common`, `any` | `easy` | How common every word must be |
+| `rules.min_score` | number 7.0 to 9.0 | `8.5` | Lowest score a delivered name has |
+
+Headers: `Content-Type: application/json`. `Idempotency-Key` is optional and recommended: the same key and
+body within 24 hours returns the first search and is never charged twice; the same key with another body
+answers `409 idempotency_conflict`. Without it, every POST starts a new search.
+
+## Credits and payment
+
+- **1 credit = 1 name delivered.** A search holds 1 credit per name asked for (`rules.target`) and keeps 1
+  per name delivered. The rest comes back when it ends. A search that finds no names costs nothing.
+  `credits.used` in the final answer is the charge.
+- Packs (`GET /packs`): Starter 10 names $19, Builder 50 names $45, Studio 150 names $99.
+- **We take crypto only, prepaid.** `POST /invoices` with `{"pack": "starter" | "standard" | "pro"}`
+  answers `invoice_url`, a hosted crypto payment page. Credits arrive when the payment confirms;
+  `GET /invoices/{invoice_id}` shows the status.
+- Resellers and agent platforms charge their own users any way they like (card, balance, anything). They buy
+  their NamingFox credits from us in crypto, the same way.
+
+## Limits
+
+| Limit | Value |
+|---|---|
+| Per IP | 120 requests and 20 POSTs a minute |
+| Per key | 30 searches started an hour, 120 GET requests a minute |
+| Per account | 3 running searches, 5 searches with no names a day, 10 invoices an hour |
+
+Over a limit: `429` with `Retry-After` (seconds).
+
+## Errors
+
+Every error has one shape: `{"error": {"code": "...", "message": "...", "docs": "..."}}`. Every answer has an
+`X-Request-Id` header; send it to us with any question.
+
+| Code | HTTP | Meaning |
+|---|---|---|
+| `invalid_request` | 400 | A field is missing or out of range; the message names the field |
+| `idempotency_key_required` | 400 | The `Idempotency-Key` header is not 1 to 100 letters, digits and `_ . : -` |
+| `bad_cursor` | 400 | Send `next_cursor` exactly as it came back |
+| `unknown_pack` | 400 | Use a pack id from `GET /packs` |
+| `bad_key` | 401 | No key, a wrong key, or a revoked key |
+| `no_credits` | 402 | No credits left: buy a pack |
+| `not_found` | 404 | No search or invoice with this id on this account |
+| `method_not_allowed` | 405 | This path does not take this method |
+| `busy` | 409 | This account already runs 3 searches |
+| `idempotency_conflict` | 409 | This `Idempotency-Key` was used with another body |
+| `body_too_large` | 413 | The body is over 8 KB |
+| `json_only` | 415 | Send JSON with `Content-Type: application/json` |
+| `rate_limited` | 429 | Too many requests; wait `Retry-After` seconds |
+| `cap` | 429 | The service is full, or this account had 5 searches with no names today |
+| `payments_unavailable` | 502 | The payment page did not answer; try again in a minute |
+| `origin_unavailable` | 502 | The API did not answer; try again in a minute |
+
+## Code: start, wait, read
+
+Python (standard library only):
+
+```python
+import json, os, time, urllib.request, uuid
+
+API, KEY = "https://api.namingfox.com/v1", os.environ["NAMINGFOX_KEY"]
+
+def call(method, path, body=None):
+    req = urllib.request.Request(API + path, method=method,
+                                 data=json.dumps(body).encode() if body else None,
+                                 headers={"Authorization": f"Bearer {KEY}", "Content-Type": "application/json",
+                                          "Idempotency-Key": str(uuid.uuid4()),
+                                          "User-Agent": "my-app/1.0"})  # the default Python-urllib name gets 403
+    return json.load(urllib.request.urlopen(req))
+
+s = call("POST", "/searches", {"description": "A booking app for dog walkers in small towns.",
+                                "rules": {"tlds": ["com"], "target": 5}})
+while s["status"] == "running":
+    time.sleep(10)
+    s = call("GET", f"/searches/{s['id']}")
+for n in s["names"]:
+    print(n["domain"], n["score"], n["reasoning"])
+```
+
+JavaScript (Node 18+, save as `.mjs`):
+
+```js
+const API = "https://api.namingfox.com/v1";
+const H = { Authorization: `Bearer ${process.env.NAMINGFOX_KEY}`, "Content-Type": "application/json" };
+
+let s = await (await fetch(`${API}/searches`, {
+  method: "POST", headers: { ...H, "Idempotency-Key": crypto.randomUUID() },
+  body: JSON.stringify({ description: "A booking app for dog walkers in small towns.", rules: { tlds: ["com"], target: 5 } }),
+})).json();
+while (s.status === "running") {
+  await new Promise(r => setTimeout(r, 10_000));
+  s = await (await fetch(`${API}/searches/${s.id}`, { headers: H })).json();
+}
+console.log(s.names.map(n => `${n.domain} ${n.score}`));
+```
+
+## Files
+
+| File | What it is |
+|---|---|
+| `README.md` | This guide |
+| `openapi.json` | The API spec (copy of the live one, 2026-12-09) |
+| `postman/NamingFox_API.postman_collection.json` | Postman collection: checks, search with waiting, credits |
+| `scripts/wait-for-search.js` | The Postman post-response script that waits for a search |
+| `scripts/build_collection.py` | Rebuilds the collection from the script |
