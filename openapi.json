@@ -85,12 +85,12 @@
             "type": "integer"
           },
           "per_name": {
-            "description": "Credits for each name delivered at this search's level (min_score).",
+            "description": "The most one name can cost in this search: the price of its level (min_score). A name under the level costs less (see `credits` on each name).",
             "title": "Per Name",
             "type": "integer"
           },
           "used": {
-            "description": "The level's price for each name delivered; the rest of the hold comes back.",
+            "description": "The sum of `credits` of the delivered names; the rest of the hold comes back.",
             "title": "Used",
             "type": "integer"
           }
@@ -247,6 +247,18 @@
             },
             "title": "Breakdown",
             "type": "array"
+          },
+          "credits": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Delivered names only: the credits this name cost. It is the price of the level its own score reaches, never more than the search's level. null for a runner-up and for a search from before this rule.",
+            "title": "Credits"
           },
           "domain": {
             "title": "Domain",
@@ -484,7 +496,7 @@
           },
           "min_score": {
             "default": 7.0,
-            "description": "The level: the lowest final score a name may have (1.0 to 10.0 scale). Levels and their price in credits for each name found: 7.0 = 1, 7.5 = 2, 8.0 = 3, 8.5 = 5. Another value goes down to the level under it. A higher level is rarer: the search looks longer and may find fewer names.",
+            "description": "The level: the final score the search looks for (1.0 to 10.0 scale). Levels and their price in credits for each name found: 7.0 = 1, 7.5 = 2, 8.0 = 3, 8.5 = 5, 9.0 = 10. Another value goes down to the level under it. A higher level is rarer, so the search looks longer. When it finds fewer names at the level than you asked for, it fills the list with the next best names, never under 7.0. A name costs the price of the level its own score reaches, never more than the price of this level.",
             "maximum": 9.0,
             "minimum": 7.0,
             "title": "Min Score",
@@ -765,7 +777,7 @@
     }
   },
   "info": {
-    "description": "Domain names for a website description: names written for it, checked against the registry, scored with reasons. A search runs 2 to 9 minutes: POST it, then GET it until `status` is not `running`. 1 credit = 1 name delivered at the standard level (final score 7.0 or more); a higher level costs 2, 3 or 5 credits a name. Docs: https://namingfox.com/docs",
+    "description": "Domain names for a website description: names written for it, checked against the registry, scored with reasons. A search runs 2 to 9 minutes: POST it, then GET it until `status` is not `running`. 1 credit = 1 name delivered at the standard level (final score 7.0 or more); a higher level costs 2, 3, 5 or 10 credits a name. Docs: https://namingfox.com/docs",
     "title": "NamingFox API",
     "version": "1.0.0"
   },

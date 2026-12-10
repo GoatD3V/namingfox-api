@@ -53,8 +53,8 @@ collection = {
             "paid_usd_total. A wrong key answers 401 bad_key."),
         req("2 New search", "POST", "/searches",
             "Write your product in description. Answers 202 at once with the search id: copy it. The search runs "
-            "1 to 9 minutes. Holds 1 credit for each name asked for (rules.target) at min_score 7.0, and 2, 3 or 5 at "
-            "7.5, 8.0 or 8.5. It keeps that price for each name delivered.",
+            "1 to 9 minutes. Holds 1 credit for each name asked for (rules.target) at min_score 7.0, and 2, 3, 5 or 10 at "
+            "7.5, 8.0, 8.5 or 9.0. A name under that level costs the price of its own level; the rest comes back.",
             body=SEARCH, headers=[("Content-Type", "application/json")]),
         req("3 Check status", "GET", "/searches/" + PASTE,
             f"Free. Put the id from step 2 in the URL in place of {PASTE}, then send. "

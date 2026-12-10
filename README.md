@@ -155,7 +155,7 @@ folder **More** holds the price list, your past searches and the payment status.
 | `rules.target` | integer 1 to 10 | `10` | Names wanted. You pay only for names delivered |
 | `rules.max_words` | integer 1 to 3 | `2` | Most words in a name, counted the way a reader sees them |
 | `rules.words` | `very_easy`, `easy`, `common`, `any` | `easy` | How common every word must be |
-| `rules.min_score` | `7.0`, `7.5`, `8.0` or `8.5` | `7.0` | The level: the lowest final score a delivered name has. Another value goes down to the level under it. A higher level is rarer: the search looks longer and can find fewer names |
+| `rules.min_score` | `7.0`, `7.5`, `8.0`, `8.5` or `9.0` | `7.0` | The level: the final score the search looks for. Another value goes down to the level under it. A higher level is rarer, so the search looks longer. When it finds fewer names at the level than you asked for, it fills the list with the next best names, never under 7.0 |
 
 Headers: `Content-Type: application/json`. `Idempotency-Key` is optional and recommended: the same key and
 body within 24 hours returns the first search and is never charged twice; the same key with another body
@@ -164,10 +164,13 @@ answers `409 idempotency_conflict`. Without it, every POST starts a new search.
 ## Credits and payment
 
 - **1 credit = 1 name delivered at the standard level** (`min_score` 7.0). A rarer level costs more for each name
-  delivered: 2 credits at 7.5, 3 at 8.0 and 5 at 8.5. The level is what the search looks for, not a promise.
-  A search holds that price for each name asked for (`rules.target`) and keeps it for each name delivered. The
-  rest comes back when it ends. A search that finds no names costs nothing. `credits.per_name` in a search is
-  the price, and `credits.used` in the final answer is the charge.
+  delivered: 2 credits at 7.5, 3 at 8.0, 5 at 8.5 and 10 at 9.0. The level is what the search looks for, not a
+  promise. When it finds fewer names at the level than you asked for, it fills the list with the next best names,
+  never under 7.0, and a name costs the price of the level its own score reaches (`credits` on each name), never
+  more than the level of the search. Example: 5 names asked at 8.5, 3 found there and 2 at 8.0 cost
+  3 x 5 + 2 x 3 = 21 credits. A search holds the level's price for each name asked for (`rules.target`). The rest
+  comes back when it ends. A search that finds no names costs nothing. `credits.per_name` in a search is the most
+  a name can cost, and `credits.used` in the final answer is the charge.
 - **The score** is the average of `first_score` (a fixed rubric, see `breakdown`) and `second_opinion` (a review
   of the name as a brand, see `second_breakdown`). `reasoning` is that review in 2 or 3 sentences.
 - Packs (`GET /packs`): Starter 10 credits $19, Builder 50 credits $45, Studio 150 credits $99.
@@ -259,6 +262,6 @@ console.log(s.names.map(n => `${n.domain} ${n.score}`));
 | File | What it is |
 |---|---|
 | `README.md` | This guide |
-| `openapi.json` | The API spec (copy of the live one, 2026-12-09) |
+| `openapi.json` | The API spec (copy of the live one, 2026-12-10) |
 | `postman/NamingFox_API.postman_collection.json` | Postman collection: the 5 steps, plus prices, past searches, payment status |
 | `scripts/build_collection.py` | Builds the Postman collection: `python3 scripts/build_collection.py` |
