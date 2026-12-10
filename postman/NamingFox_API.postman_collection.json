@@ -39,7 +39,7 @@
             "account"
           ]
         },
-        "description": "Free. credits_left (1 credit = 1 name), money_left_usd (what those credits are worth) and paid_usd_total. A wrong key answers 401 bad_key."
+        "description": "Free. credits_left (1 credit = 1 name at the standard level), money_left_usd (what those credits are worth) and paid_usd_total. A wrong key answers 401 bad_key."
       }
     },
     {
@@ -65,10 +65,10 @@
             "searches"
           ]
         },
-        "description": "Write your product in description. Answers 202 at once with the search id: copy it. The search runs 1 to 9 minutes. Holds 1 credit per name asked for (rules.target) and keeps 1 per name delivered.",
+        "description": "Write your product in description. Answers 202 at once with the search id: copy it. The search runs 1 to 9 minutes. Holds 1 credit for each name asked for (rules.target) at min_score 7.0, and 2, 3 or 5 at 7.5, 8.0 or 8.5. It keeps that price for each name delivered.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"description\": \"A booking app for dog walkers in small towns.\",\n  \"rules\": {\n    \"tlds\": [\n      \"com\"\n    ],\n    \"max_words\": 2,\n    \"words\": \"easy\",\n    \"min_score\": 8.5,\n    \"target\": 3\n  }\n}",
+          "raw": "{\n  \"description\": \"A booking app for dog walkers in small towns.\",\n  \"rules\": {\n    \"tlds\": [\n      \"com\"\n    ],\n    \"max_words\": 2,\n    \"words\": \"easy\",\n    \"min_score\": 7.0,\n    \"target\": 3\n  }\n}",
           "options": {
             "raw": {
               "language": "json"

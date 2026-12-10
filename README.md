@@ -28,7 +28,7 @@ curl https://api.namingfox.com/v1/account -H "Authorization: Bearer $NAMINGFOX_K
 # 401 {"error": {"code": "bad_key", ...}}                                                  wrong or revoked key
 ```
 
-`credits_left`: 1 credit = 1 name. `money_left_usd`: what those credits are worth, at the average price you paid
+`credits_left`: 1 credit = 1 name at the standard level (see Credits and payment). `money_left_usd`: what those credits are worth, at the average price you paid
 per credit (free credits count $0). `paid_usd_total`: all you paid for packs so far.
 
 ## 2. Run a search: start, check status, get the result
@@ -64,21 +64,24 @@ The answer starts with `domains`, the bare list of names. The full report follow
 
 ```json
 {
-  "domains": ["dialbliss.com"],
+  "domains": ["pupstroll.com"],
   "id": "Fu10TaBhuHqr",
   "status": "done",
   "names": [
     {
-      "domain": "dialbliss.com",
-      "score": 9.2,
-      "second_opinion": 6.6,
-      "best_fit": "Power dialer",
-      "reasoning": "Fit 3.6/4 (fits job and promise), recall 2.7/3 (distinctive), ...",
-      "breakdown": [{"key": "fit", "label": "Fit", "value": 0.9, "text": "fits job and promise"}],
+      "domain": "pupstroll.com",
+      "score": 9.1,
+      "first_score": 8.9,
+      "second_opinion": 9.3,
+      "best_fit": "Happy dogs",
+      "reasoning": "Pup Stroll gives an owner the right picture before anyone explains the app: a dog going out for a walk. It sounds natural to say you booked through Pup Stroll, though walkers hearing the name alone won't know that getting paid promptly is part of the offer.",
+      "first_score_text": "Fit 3.4/4 (fits the main job), recall 2.8/3 (distinctive), ... First score 8.9, second opinion 9.3.",
+      "breakdown": [{"key": "fit", "label": "Fit", "value": 0.85, "text": "fits the main job"}],
+      "second_breakdown": [{"key": "fit", "label": "Product fit", "value": 0.943, "text": "33 of 35"}],
       "letters": 9,
       "registry": "no record",
       "other_endings": {"io": "no record", "ai": "no record"},
-      "estimated_value_usd": 1757,
+      "estimated_value_usd": 114,
       "missed_rule": null
     }
   ],
@@ -135,7 +138,7 @@ folder **More** holds the price list, your past searches and the payment status.
 
 | Method and path | What it does | Costs |
 |---|---|---|
-| `POST /searches` | Start a search; answers `202` with an `id` | holds 1 credit per name asked for |
+| `POST /searches` | Start a search; answers `202` with an `id` | holds the level's price for each name asked for |
 | `GET /searches/{search_id}` | Status, progress and results of one search (`domains` on top) | free |
 | `GET /searches?limit=&cursor=` | Your searches, newest first | free |
 | `GET /account` | Credits left, money left in USD, key and limits (also the key check) | free |
@@ -149,10 +152,10 @@ folder **More** holds the price list, your past searches and the payment status.
 |---|---|---|---|
 | `description` | string, 10 to 600 chars | required | What the website or product does, in plain words |
 | `rules.tlds` | array of 1 to 4 | `["com"]` | Endings, best first: `com`, `io`, `ai`, `co`, `app`, `dev`, `net`, `org`. A name is kept on the first ending with no registration record |
-| `rules.target` | integer 1 to 20 | `10` | Names wanted. You pay only for names delivered |
+| `rules.target` | integer 1 to 10 | `10` | Names wanted. You pay only for names delivered |
 | `rules.max_words` | integer 1 to 3 | `2` | Most words in a name, counted the way a reader sees them |
 | `rules.words` | `very_easy`, `easy`, `common`, `any` | `easy` | How common every word must be |
-| `rules.min_score` | number 7.0 to 9.0 | `8.5` | Lowest score a delivered name has |
+| `rules.min_score` | `7.0`, `7.5`, `8.0` or `8.5` | `7.0` | The level: the lowest final score a delivered name has. Another value goes down to the level under it. A higher level is rarer: the search looks longer and can find fewer names |
 
 Headers: `Content-Type: application/json`. `Idempotency-Key` is optional and recommended: the same key and
 body within 24 hours returns the first search and is never charged twice; the same key with another body
@@ -160,10 +163,14 @@ answers `409 idempotency_conflict`. Without it, every POST starts a new search.
 
 ## Credits and payment
 
-- **1 credit = 1 name delivered.** A search holds 1 credit per name asked for (`rules.target`) and keeps 1
-  per name delivered. The rest comes back when it ends. A search that finds no names costs nothing.
-  `credits.used` in the final answer is the charge.
-- Packs (`GET /packs`): Starter 10 names $19, Builder 50 names $45, Studio 150 names $99.
+- **1 credit = 1 name delivered at the standard level** (`min_score` 7.0). A rarer level costs more for each name
+  delivered: 2 credits at 7.5, 3 at 8.0 and 5 at 8.5. The level is what the search looks for, not a promise.
+  A search holds that price for each name asked for (`rules.target`) and keeps it for each name delivered. The
+  rest comes back when it ends. A search that finds no names costs nothing. `credits.per_name` in a search is
+  the price, and `credits.used` in the final answer is the charge.
+- **The score** is the average of `first_score` (a fixed rubric, see `breakdown`) and `second_opinion` (a review
+  of the name as a brand, see `second_breakdown`). `reasoning` is that review in 2 or 3 sentences.
+- Packs (`GET /packs`): Starter 10 credits $19, Builder 50 credits $45, Studio 150 credits $99.
 - **We take crypto only, prepaid.** `POST /invoices` with `{"pack": "starter" | "standard" | "pro"}`
   answers `invoice_url`, a hosted crypto payment page. Credits arrive when the payment confirms;
   `GET /invoices/{invoice_id}` shows the status.

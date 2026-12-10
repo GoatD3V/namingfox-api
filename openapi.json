@@ -1,1 +1,1568 @@
-{"openapi":"3.1.0","info":{"title":"NamingFox API","description":"Domain names for a website description: names written for it, checked against the registry, scored with reasons. A search runs 2 to 9 minutes: POST it, then GET it until `status` is not `running`. 1 credit = 1 name delivered. Docs: https://namingfox.com/docs","version":"1.0.0"},"servers":[{"url":"https://api.namingfox.com/v1"}],"paths":{"/searches":{"post":{"summary":"Start a search","operationId":"create_search_searches_post","security":[{"ApiKey":[]}],"parameters":[{"name":"idempotency-key","in":"header","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"description":"Recommended. A unique id for this request, so a retry never starts or charges a second search. Without it every POST starts a new search.","title":"Idempotency-Key"},"description":"Recommended. A unique id for this request, so a retry never starts or charges a second search. Without it every POST starts a new search."}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/SearchIn"}}}},"responses":{"202":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/SearchCreated"}}}},"400":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Bad Request"},"401":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Unauthorized"},"402":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Payment Required"},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Not Found"},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Conflict"},"413":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Content Too Large"},"415":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Unsupported Media Type"},"429":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Too Many Requests"},"502":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Bad Gateway"}}},"get":{"summary":"List searches, newest first","operationId":"list_searches_searches_get","security":[{"ApiKey":[]}],"parameters":[{"name":"limit","in":"query","required":false,"schema":{"type":"integer","maximum":100,"minimum":1,"default":20,"title":"Limit"}},{"name":"cursor","in":"query","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"description":"next_cursor from the page before","title":"Cursor"},"description":"next_cursor from the page before"}],"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/SearchList"}}}},"400":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Bad Request"},"401":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Unauthorized"},"402":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Payment Required"},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Not Found"},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Conflict"},"413":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Content Too Large"},"415":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Unsupported Media Type"},"429":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Too Many Requests"},"502":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Bad Gateway"}}}},"/searches/{search_id}":{"get":{"summary":"Get a search","operationId":"get_search_searches__search_id__get","security":[{"ApiKey":[]}],"parameters":[{"name":"search_id","in":"path","required":true,"schema":{"type":"string","title":"Search Id"}}],"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/SearchOut"}}}},"400":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Bad Request"},"401":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Unauthorized"},"402":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Payment Required"},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Not Found"},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Conflict"},"413":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Content Too Large"},"415":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Unsupported Media Type"},"429":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Too Many Requests"},"502":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Bad Gateway"}}}},"/account":{"get":{"summary":"Credits and money left, key and limits","operationId":"account_account_get","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/AccountOut"}}}},"400":{"description":"Bad Request","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}}},"401":{"description":"Unauthorized","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}}},"402":{"description":"Payment Required","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}}},"404":{"description":"Not Found","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}}},"409":{"description":"Conflict","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}}},"413":{"description":"Content Too Large","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}}},"415":{"description":"Unsupported Media Type","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}}},"429":{"description":"Too Many Requests","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}}},"502":{"description":"Bad Gateway","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}}}},"security":[{"ApiKey":[]}]}},"/packs":{"get":{"summary":"Credit packs and prices (no key needed)","operationId":"packs_packs_get","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/PackList"}}}}}}},"/invoices":{"post":{"summary":"Buy a credit pack","operationId":"create_invoice_invoices_post","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/InvoiceIn"}}},"required":true},"responses":{"201":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/InvoiceOut"}}}},"400":{"description":"Bad Request","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}}},"401":{"description":"Unauthorized","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}}},"402":{"description":"Payment Required","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}}},"404":{"description":"Not Found","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}}},"409":{"description":"Conflict","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}}},"413":{"description":"Content Too Large","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}}},"415":{"description":"Unsupported Media Type","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}}},"429":{"description":"Too Many Requests","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}}},"502":{"description":"Bad Gateway","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}}}},"security":[{"ApiKey":[]}]}},"/invoices/{invoice_id}":{"get":{"summary":"Get an invoice","operationId":"get_invoice_invoices__invoice_id__get","security":[{"ApiKey":[]}],"parameters":[{"name":"invoice_id","in":"path","required":true,"schema":{"type":"string","title":"Invoice Id"}}],"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/InvoiceOut"}}}},"400":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Bad Request"},"401":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Unauthorized"},"402":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Payment Required"},"404":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Not Found"},"409":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Conflict"},"413":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Content Too Large"},"415":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Unsupported Media Type"},"429":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Too Many Requests"},"502":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ErrorOut"}}},"description":"Bad Gateway"}}}}},"components":{"schemas":{"AccountOut":{"properties":{"credits_left":{"type":"integer","title":"Credits Left","description":"1 credit = 1 name delivered."},"money_left_usd":{"type":"number","title":"Money Left Usd","description":"What the credits left are worth: credits left x the average price this account paid per credit. Free credits count as $0."},"paid_usd_total":{"type":"number","title":"Paid Usd Total","description":"Dollars paid for credit packs so far."},"email":{"type":"string","title":"Email"},"unlimited":{"type":"boolean","title":"Unlimited"},"key":{"$ref":"#/components/schemas/KeyOut"},"limits":{"additionalProperties":{"type":"integer"},"type":"object","title":"Limits"}},"type":"object","required":["credits_left","money_left_usd","paid_usd_total","email","unlimited","key","limits"],"title":"AccountOut"},"Bar":{"properties":{"key":{"type":"string","title":"Key"},"label":{"type":"string","title":"Label"},"value":{"type":"number","title":"Value","description":"0 to 1"},"text":{"type":"string","title":"Text"}},"type":"object","required":["key","label","value","text"],"title":"Bar"},"Credits":{"properties":{"held":{"type":"integer","title":"Held"},"used":{"type":"integer","title":"Used","description":"1 per name delivered; the rest of the hold comes back."}},"type":"object","required":["held","used"],"title":"Credits"},"ErrorBody":{"properties":{"code":{"type":"string","title":"Code","examples":["no_credits"]},"message":{"type":"string","title":"Message"},"docs":{"type":"string","title":"Docs"}},"type":"object","required":["code","message","docs"],"title":"ErrorBody"},"ErrorOut":{"properties":{"error":{"$ref":"#/components/schemas/ErrorBody"}},"type":"object","required":["error"],"title":"ErrorOut"},"InvoiceIn":{"properties":{"pack":{"type":"string","title":"Pack","examples":["starter"]}},"additionalProperties":false,"type":"object","required":["pack"],"title":"InvoiceIn"},"InvoiceOut":{"properties":{"id":{"type":"string","title":"Id"},"pack":{"type":"string","title":"Pack"},"credits":{"type":"integer","title":"Credits"},"price_usd":{"type":"number","title":"Price Usd"},"status":{"type":"string","title":"Status","description":"waiting, confirming, paid, expired, underpaid or failed"},"invoice_url":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Invoice Url","description":"The crypto payment page. Credits arrive when the payment confirms."},"receipt_url":{"type":"string","title":"Receipt Url","description":"The invoice on namingfox.com: its status, and once paid a receipt to print. Anyone with this link can see it and add the buyer's name, address and VAT number."}},"type":"object","required":["id","pack","credits","price_usd","status","invoice_url","receipt_url"],"title":"InvoiceOut"},"KeyOut":{"properties":{"id":{"type":"integer","title":"Id"},"prefix":{"type":"string","title":"Prefix"},"label":{"type":"string","title":"Label"}},"type":"object","required":["id","prefix","label"],"title":"KeyOut"},"NameOut":{"properties":{"domain":{"type":"string","title":"Domain"},"score":{"anyOf":[{"type":"number"},{"type":"null"}],"title":"Score","description":"1.0 to 10.0"},"second_opinion":{"anyOf":[{"type":"number"},{"type":"null"}],"title":"Second Opinion","description":"A second, independent score on the same scale."},"best_fit":{"type":"string","title":"Best Fit","description":"The part of the description the name fits best."},"reasoning":{"type":"string","title":"Reasoning"},"breakdown":{"items":{"$ref":"#/components/schemas/Bar"},"type":"array","title":"Breakdown"},"letters":{"type":"integer","title":"Letters"},"registry":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Registry","description":"'no record' means no registration record was found. Confirm at a registrar before you buy: premium or reserved names can still be refused."},"other_endings":{"additionalProperties":{"type":"string"},"type":"object","title":"Other Endings","description":"The same name on other endings, as information."},"estimated_value_usd":{"anyOf":[{"type":"integer"},{"type":"null"}],"title":"Estimated Value Usd","description":"An estimate, set a little low. null = no estimate."},"missed_rule":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Missed Rule","description":"Runners-up only: the rule the name missed."}},"type":"object","required":["domain","score","second_opinion","best_fit","reasoning","breakdown","letters","registry","other_endings","estimated_value_usd"],"title":"NameOut"},"PackList":{"properties":{"data":{"items":{"$ref":"#/components/schemas/PackOut"},"type":"array","title":"Data"}},"type":"object","required":["data"],"title":"PackList"},"PackOut":{"properties":{"id":{"type":"string","title":"Id"},"name":{"type":"string","title":"Name"},"credits":{"type":"integer","title":"Credits"},"price_usd":{"type":"number","title":"Price Usd"},"price_per_name_usd":{"type":"number","title":"Price Per Name Usd"}},"type":"object","required":["id","name","credits","price_usd","price_per_name_usd"],"title":"PackOut"},"Progress":{"properties":{"step":{"type":"integer","title":"Step","description":"1 write ideas, 2 check the registry, 3 score, 4 pick"},"round":{"type":"integer","title":"Round"},"elapsed_s":{"type":"integer","title":"Elapsed S"},"ideas":{"type":"integer","title":"Ideas"},"checked":{"type":"integer","title":"Checked"},"open":{"type":"integer","title":"Open"},"scored":{"type":"integer","title":"Scored"},"good":{"type":"integer","title":"Good"}},"type":"object","required":["step","round","elapsed_s","ideas","checked","open","scored","good"],"title":"Progress"},"Rules":{"properties":{"tlds":{"items":{"type":"string"},"type":"array","maxItems":4,"minItems":1,"title":"Tlds","description":"Endings to check, best first. Allowed: com, io, ai, co, app, dev, net, org. A name is kept on the first ending with no registration record.","default":["com"]},"max_words":{"type":"integer","maximum":3.0,"minimum":1.0,"title":"Max Words","description":"Most words in a name, counted the way a reader sees them.","default":2},"words":{"type":"string","enum":["very_easy","easy","common","any"],"title":"Words","description":"How common every word must be.","default":"easy"},"min_score":{"type":"number","maximum":9.0,"minimum":7.0,"title":"Min Score","description":"Lowest score a name may have (1.0 to 10.0 scale).","default":8.5},"target":{"type":"integer","maximum":20.0,"minimum":1.0,"title":"Target","description":"How many names you want. You pay only for names found.","default":10}},"additionalProperties":false,"type":"object","title":"Rules"},"SearchCreated":{"properties":{"id":{"type":"string","title":"Id"},"status":{"type":"string","enum":["running","done","failed"],"title":"Status"},"credits_held":{"type":"integer","title":"Credits Held","description":"Credits held now: 1 per name asked for. Unused credits come back when it ends."},"poll_after_s":{"type":"integer","title":"Poll After S","description":"Wait this long, then GET the search."},"url":{"type":"string","title":"Url"}},"type":"object","required":["id","status","credits_held","poll_after_s","url"],"title":"SearchCreated"},"SearchIn":{"properties":{"description":{"type":"string","maxLength":600,"minLength":10,"title":"Description","description":"What the website or product does, in plain words.","examples":["A booking app for dog walkers in small towns."]},"rules":{"$ref":"#/components/schemas/Rules"}},"additionalProperties":false,"type":"object","required":["description"],"title":"SearchIn"},"SearchItem":{"properties":{"id":{"type":"string","title":"Id"},"status":{"type":"string","enum":["running","done","failed"],"title":"Status"},"description":{"type":"string","title":"Description"},"names_found":{"type":"integer","title":"Names Found"},"credits_used":{"type":"integer","title":"Credits Used"},"created_at":{"type":"string","title":"Created At"}},"type":"object","required":["id","status","description","names_found","credits_used","created_at"],"title":"SearchItem"},"SearchList":{"properties":{"data":{"items":{"$ref":"#/components/schemas/SearchItem"},"type":"array","title":"Data"},"next_cursor":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Next Cursor"}},"type":"object","required":["data","next_cursor"],"title":"SearchList"},"SearchOut":{"properties":{"domains":{"items":{"type":"string"},"type":"array","title":"Domains","description":"The delivered names only, highest estimated value first, the same order as `names`. Empty while running."},"id":{"type":"string","title":"Id"},"status":{"type":"string","enum":["running","done","failed"],"title":"Status"},"description":{"type":"string","title":"Description"},"rules":{"$ref":"#/components/schemas/Rules"},"progress":{"$ref":"#/components/schemas/Progress"},"names":{"items":{"$ref":"#/components/schemas/NameOut"},"type":"array","title":"Names"},"runners_up":{"items":{"$ref":"#/components/schemas/NameOut"},"type":"array","title":"Runners Up"},"credits":{"$ref":"#/components/schemas/Credits"},"error":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Error"},"created_at":{"type":"string","title":"Created At"},"finished_at":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Finished At"}},"type":"object","required":["domains","id","status","description","rules","progress","names","runners_up","credits","error","created_at","finished_at"],"title":"SearchOut"}},"securitySchemes":{"ApiKey":{"type":"http","description":"Your API key from namingfox.com/account: `Authorization: Bearer nf_live_...`","scheme":"bearer"}}}}
+{
+  "components": {
+    "schemas": {
+      "AccountOut": {
+        "properties": {
+          "credits_left": {
+            "description": "1 credit = 1 name delivered at the standard level (min_score 7.0).",
+            "title": "Credits Left",
+            "type": "integer"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "key": {
+            "$ref": "#/components/schemas/KeyOut"
+          },
+          "limits": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Limits",
+            "type": "object"
+          },
+          "money_left_usd": {
+            "description": "What the credits left are worth: credits left x the average price this account paid per credit. Free credits count as $0.",
+            "title": "Money Left Usd",
+            "type": "number"
+          },
+          "paid_usd_total": {
+            "description": "Dollars paid for credit packs so far.",
+            "title": "Paid Usd Total",
+            "type": "number"
+          },
+          "unlimited": {
+            "title": "Unlimited",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "credits_left",
+          "money_left_usd",
+          "paid_usd_total",
+          "email",
+          "unlimited",
+          "key",
+          "limits"
+        ],
+        "title": "AccountOut",
+        "type": "object"
+      },
+      "Bar": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "value": {
+            "description": "0 to 1",
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "value",
+          "text"
+        ],
+        "title": "Bar",
+        "type": "object"
+      },
+      "Credits": {
+        "properties": {
+          "held": {
+            "title": "Held",
+            "type": "integer"
+          },
+          "per_name": {
+            "description": "Credits for each name delivered at this search's level (min_score).",
+            "title": "Per Name",
+            "type": "integer"
+          },
+          "used": {
+            "description": "The level's price for each name delivered; the rest of the hold comes back.",
+            "title": "Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "per_name",
+          "held",
+          "used"
+        ],
+        "title": "Credits",
+        "type": "object"
+      },
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "examples": [
+              "no_credits"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "docs": {
+            "title": "Docs",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "docs"
+        ],
+        "title": "ErrorBody",
+        "type": "object"
+      },
+      "ErrorOut": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorOut",
+        "type": "object"
+      },
+      "InvoiceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "pack": {
+            "examples": [
+              "starter"
+            ],
+            "title": "Pack",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pack"
+        ],
+        "title": "InvoiceIn",
+        "type": "object"
+      },
+      "InvoiceOut": {
+        "properties": {
+          "credits": {
+            "title": "Credits",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "invoice_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The crypto payment page. Credits arrive when the payment confirms.",
+            "title": "Invoice Url"
+          },
+          "pack": {
+            "title": "Pack",
+            "type": "string"
+          },
+          "price_usd": {
+            "title": "Price Usd",
+            "type": "number"
+          },
+          "receipt_url": {
+            "description": "The invoice on namingfox.com: its status, and once paid a receipt to print. Anyone with this link can see it and add the buyer's name, address and VAT number.",
+            "title": "Receipt Url",
+            "type": "string"
+          },
+          "status": {
+            "description": "waiting, confirming, paid, expired, underpaid or failed",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "pack",
+          "credits",
+          "price_usd",
+          "status",
+          "invoice_url",
+          "receipt_url"
+        ],
+        "title": "InvoiceOut",
+        "type": "object"
+      },
+      "KeyOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "prefix": {
+            "title": "Prefix",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "prefix",
+          "label"
+        ],
+        "title": "KeyOut",
+        "type": "object"
+      },
+      "NameOut": {
+        "properties": {
+          "best_fit": {
+            "description": "The part of the description the name fits best.",
+            "title": "Best Fit",
+            "type": "string"
+          },
+          "breakdown": {
+            "items": {
+              "$ref": "#/components/schemas/Bar"
+            },
+            "title": "Breakdown",
+            "type": "array"
+          },
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "estimated_value_usd": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An estimate, set a little low. null = no estimate.",
+            "title": "Estimated Value Usd"
+          },
+          "first_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The first score, from a fixed rubric (see breakdown).",
+            "title": "First Score"
+          },
+          "first_score_text": {
+            "description": "The first score's levels in one fixed line.",
+            "title": "First Score Text",
+            "type": "string"
+          },
+          "letters": {
+            "title": "Letters",
+            "type": "integer"
+          },
+          "missed_rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Runners-up only: the rule the name missed.",
+            "title": "Missed Rule"
+          },
+          "other_endings": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The same name on other endings, as information.",
+            "title": "Other Endings",
+            "type": "object"
+          },
+          "reasoning": {
+            "description": "The review in 2 or 3 sentences: what the name does well for this website, then its main weakness. For a name with no review: the same text as first_score_text.",
+            "title": "Reasoning",
+            "type": "string"
+          },
+          "registry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "'no record' means no registration record was found. Confirm at a registrar before you buy: premium or reserved names can still be refused.",
+            "title": "Registry"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The final score, 1.0 to 10.0: the average of first_score and second_opinion when the name has both.",
+            "title": "Score"
+          },
+          "second_breakdown": {
+            "description": "The points of the review: product fit, buyer trust, spoken clarity, memorability. Empty for a name with no review.",
+            "items": {
+              "$ref": "#/components/schemas/Bar"
+            },
+            "title": "Second Breakdown",
+            "type": "array"
+          },
+          "second_opinion": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A second, independent score on the same scale, from a review of the name as a brand. null = this name was not reviewed.",
+            "title": "Second Opinion"
+          }
+        },
+        "required": [
+          "domain",
+          "score",
+          "first_score",
+          "second_opinion",
+          "best_fit",
+          "reasoning",
+          "first_score_text",
+          "breakdown",
+          "second_breakdown",
+          "letters",
+          "registry",
+          "other_endings",
+          "estimated_value_usd"
+        ],
+        "title": "NameOut",
+        "type": "object"
+      },
+      "PackList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PackOut"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "PackList",
+        "type": "object"
+      },
+      "PackOut": {
+        "properties": {
+          "credits": {
+            "title": "Credits",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "price_per_name_usd": {
+            "title": "Price Per Name Usd",
+            "type": "number"
+          },
+          "price_usd": {
+            "title": "Price Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "credits",
+          "price_usd",
+          "price_per_name_usd"
+        ],
+        "title": "PackOut",
+        "type": "object"
+      },
+      "Progress": {
+        "properties": {
+          "checked": {
+            "title": "Checked",
+            "type": "integer"
+          },
+          "elapsed_s": {
+            "title": "Elapsed S",
+            "type": "integer"
+          },
+          "good": {
+            "title": "Good",
+            "type": "integer"
+          },
+          "ideas": {
+            "title": "Ideas",
+            "type": "integer"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "round": {
+            "title": "Round",
+            "type": "integer"
+          },
+          "scored": {
+            "title": "Scored",
+            "type": "integer"
+          },
+          "step": {
+            "description": "1 write ideas, 2 check the registry, 3 score, 4 pick",
+            "title": "Step",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "step",
+          "round",
+          "elapsed_s",
+          "ideas",
+          "checked",
+          "open",
+          "scored",
+          "good"
+        ],
+        "title": "Progress",
+        "type": "object"
+      },
+      "Rules": {
+        "additionalProperties": false,
+        "properties": {
+          "max_words": {
+            "default": 2,
+            "description": "Most words in a name, counted the way a reader sees them.",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Max Words",
+            "type": "integer"
+          },
+          "min_score": {
+            "default": 7.0,
+            "description": "The level: the lowest final score a name may have (1.0 to 10.0 scale). Levels and their price in credits for each name found: 7.0 = 1, 7.5 = 2, 8.0 = 3, 8.5 = 5. Another value goes down to the level under it. A higher level is rarer: the search looks longer and may find fewer names.",
+            "maximum": 9.0,
+            "minimum": 7.0,
+            "title": "Min Score",
+            "type": "number"
+          },
+          "target": {
+            "default": 10,
+            "description": "How many names you want. You pay only for names found.",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Target",
+            "type": "integer"
+          },
+          "tlds": {
+            "default": [
+              "com"
+            ],
+            "description": "Endings to check, best first. Allowed: com, io, ai, co, app, dev, net, org. A name is kept on the first ending with no registration record.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Tlds",
+            "type": "array"
+          },
+          "words": {
+            "default": "easy",
+            "description": "How common every word must be.",
+            "enum": [
+              "very_easy",
+              "easy",
+              "common",
+              "any"
+            ],
+            "title": "Words",
+            "type": "string"
+          }
+        },
+        "title": "Rules",
+        "type": "object"
+      },
+      "SearchCreated": {
+        "properties": {
+          "credits_held": {
+            "description": "Credits held now: the level's price for each name asked for. Unused credits come back when it ends.",
+            "title": "Credits Held",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "poll_after_s": {
+            "description": "Wait this long, then GET the search.",
+            "title": "Poll After S",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "done",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "credits_held",
+          "poll_after_s",
+          "url"
+        ],
+        "title": "SearchCreated",
+        "type": "object"
+      },
+      "SearchIn": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "description": "What the website or product does, in plain words.",
+            "examples": [
+              "A booking app for dog walkers in small towns."
+            ],
+            "maxLength": 600,
+            "minLength": 10,
+            "title": "Description",
+            "type": "string"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/Rules"
+          }
+        },
+        "required": [
+          "description"
+        ],
+        "title": "SearchIn",
+        "type": "object"
+      },
+      "SearchItem": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "credits_used": {
+            "title": "Credits Used",
+            "type": "integer"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "names_found": {
+            "title": "Names Found",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "done",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "description",
+          "names_found",
+          "credits_used",
+          "created_at"
+        ],
+        "title": "SearchItem",
+        "type": "object"
+      },
+      "SearchList": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/SearchItem"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "title": "SearchList",
+        "type": "object"
+      },
+      "SearchOut": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "credits": {
+            "$ref": "#/components/schemas/Credits"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "domains": {
+            "description": "The delivered names only, highest estimated value first, the same order as `names`. Empty while running.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Domains",
+            "type": "array"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "names": {
+            "items": {
+              "$ref": "#/components/schemas/NameOut"
+            },
+            "title": "Names",
+            "type": "array"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/Rules"
+          },
+          "runners_up": {
+            "items": {
+              "$ref": "#/components/schemas/NameOut"
+            },
+            "title": "Runners Up",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "done",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "domains",
+          "id",
+          "status",
+          "description",
+          "rules",
+          "progress",
+          "names",
+          "runners_up",
+          "credits",
+          "error",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "SearchOut",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "ApiKey": {
+        "description": "Your API key from namingfox.com/account: `Authorization: Bearer nf_live_...`",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Domain names for a website description: names written for it, checked against the registry, scored with reasons. A search runs 2 to 9 minutes: POST it, then GET it until `status` is not `running`. 1 credit = 1 name delivered at the standard level (final score 7.0 or more); a higher level costs 2, 3 or 5 credits a name. Docs: https://namingfox.com/docs",
+    "title": "NamingFox API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/account": {
+      "get": {
+        "operationId": "account_account_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Credits and money left, key and limits"
+      }
+    },
+    "/invoices": {
+      "post": {
+        "operationId": "create_invoice_invoices_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Buy a credit pack"
+      }
+    },
+    "/invoices/{invoice_id}": {
+      "get": {
+        "operationId": "get_invoice_invoices__invoice_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "title": "Invoice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Get an invoice"
+      }
+    },
+    "/packs": {
+      "get": {
+        "operationId": "packs_packs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Credit packs and prices (no key needed)"
+      }
+    },
+    "/searches": {
+      "get": {
+        "operationId": "list_searches_searches_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "next_cursor from the page before",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "next_cursor from the page before",
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "List searches, newest first"
+      },
+      "post": {
+        "operationId": "create_search_searches_post",
+        "parameters": [
+          {
+            "description": "Recommended. A unique id for this request, so a retry never starts or charges a second search. Without it every POST starts a new search.",
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Recommended. A unique id for this request, so a retry never starts or charges a second search. Without it every POST starts a new search.",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Start a search"
+      }
+    },
+    "/searches/{search_id}": {
+      "get": {
+        "operationId": "get_search_searches__search_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "search_id",
+            "required": true,
+            "schema": {
+              "title": "Search Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          }
+        ],
+        "summary": "Get a search"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.namingfox.com/v1"
+    }
+  ]
+}

@@ -35,7 +35,7 @@ def req(name, method, path, desc, body=None, auth=True, headers=()):
 
 PASTE = "PASTE_ID_HERE"
 SEARCH = {"description": "A booking app for dog walkers in small towns.",
-          "rules": {"tlds": ["com"], "max_words": 2, "words": "easy", "min_score": 8.5, "target": 3}}
+          "rules": {"tlds": ["com"], "max_words": 2, "words": "easy", "min_score": 7.0, "target": 3}}
 
 collection = {
     "info": {
@@ -49,11 +49,12 @@ collection = {
     "variable": [{"key": "namingfox_key", "value": ""}],
     "item": [  # the steps in order, then the extras (owner 2026-12-09: a clear 1, 2, 3, 4, 5)
         req("1 Credits and money left", "GET", "/account",
-            "Free. credits_left (1 credit = 1 name), money_left_usd (what those credits are worth) and "
+            "Free. credits_left (1 credit = 1 name at the standard level), money_left_usd (what those credits are worth) and "
             "paid_usd_total. A wrong key answers 401 bad_key."),
         req("2 New search", "POST", "/searches",
             "Write your product in description. Answers 202 at once with the search id: copy it. The search runs "
-            "1 to 9 minutes. Holds 1 credit per name asked for (rules.target) and keeps 1 per name delivered.",
+            "1 to 9 minutes. Holds 1 credit for each name asked for (rules.target) at min_score 7.0, and 2, 3 or 5 at "
+            "7.5, 8.0 or 8.5. It keeps that price for each name delivered.",
             body=SEARCH, headers=[("Content-Type", "application/json")]),
         req("3 Check status", "GET", "/searches/" + PASTE,
             f"Free. Put the id from step 2 in the URL in place of {PASTE}, then send. "
